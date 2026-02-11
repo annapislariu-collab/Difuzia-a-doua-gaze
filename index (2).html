@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Difuzia a două gaze / Diffusion of Two Gases</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f0f4f8;
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    gap: 30px;
+}
+
+.container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 5px;
+}
+
+p {
+    text-align: center;
+    font-size: 14px;
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #555;
+}
+
+canvas {
+    background: #ffffff;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.controls {
+    width: 300px;
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+input[type=number],
+input[type=range] {
+    width: 100%;
+    margin-top: 4px;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border-radius: 6px;
+    border: none;
+    background-color: #007bff;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Difuzia a două gaze / Diffusion of Two Gases</h1>
+    <p>Particulele se mișcă aleator și se amestecă / Particles move randomly and mix</p>
+    <canvas id="canvas" width="500" height="500"></canvas>
+</div>
+
+<div class="controls">
+    <h3>Parametri Difuzie</h3>
+
+    <label>Număr particule gaz 1:
+        <input id="n1" type="number" value="50" min="1" max="500">
+    </label>
+
+    <label>Număr particule gaz 2:
+        <input id="n2" type="number" value="50" min="1" max="500">
+    </label>
+
+    <label>Viteză particule:
+        <input id="speed" type="range" min="1" max="10" step="0.5" value="3">
+    </label>
+
+    <button onclick="reset()">Reset</button>
+</div>
+
+<script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let particles = [];
+let speed = 3;
+let timer;
+
+function createParticles(n1, n2) {
+    particles = [];
+
+    // Gaz 1 (albastru, stânga)
+    for (let i = 0; i < n1; i++) {
+        particles.push({
+            x: Math.random() * canvas.width / 2,
+            y: Math.random() * canvas.height,
+            color: 'blue'
+        });
+    }
+
+    // Gaz 2 (roșu, dreapta)
+    for (let i = 0; i < n2; i++) {
+        particles.push({
+            x: canvas.width / 2 + Math.random() * canvas.width / 2,
+            y: Math.random() * canvas.height,
+            color: 'red'
+        });
+    }
+}
+
+function draw() {
+    ctx.fillStyle = "rgba(255,255,255,0.3)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let p of particles) {
+        // mișcare aleatorie
+        p.x += (Math.random() * 2 - 1) * speed;
+        p.y += (Math.random() * 2 - 1) * speed;
+
+        // limite canvas
+        if (p.x < 0) p.x = 0;
+        if (p.x > canvas.width) p.x = canvas.width;
+        if (p.y < 0) p.y = 0;
+        if (p.y > canvas.height) p.y = canvas.height;
+
+        // desenează particula
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+    }
+}
+
+function start() {
+    let spd = parseFloat(document.getElementById("speed").value);
+    speed = spd;
+    timer = setInterval(draw, 30);
+}
+
+function reset() {
+    clearInterval(timer);
+    let n1 = parseInt(document.getElementById("n1").value);
+    let n2 = parseInt(document.getElementById("n2").value);
+    createParticles(n1, n2);
+    start();
+}
+
+// initializare
+reset();
+</script>
+
+</body>
+</html>
